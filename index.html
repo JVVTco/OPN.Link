@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"> <!-- TODO: change "en" if your page isn't in English (e.g. "es", "fr") -->
+<head>
+  <meta charset="utf-8">
+
+  <!-- Makes the page fit phone screens. "viewport-fit=cover" lets the background
+       reach the edges on notched phones. Don't remove. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- TODO: Title + description. content.js (pageTitle / pageDescription) sets
+       these in the browser, but search engines and link previews often read the
+       raw HTML, so update the values below to match. -->
+  <title>Your Name — Your Role</title>
+  <meta name="description" content="One sentence about what you do and where to find it.">
+  <meta property="og:title" content="Your Name — Your Role">
+  <meta property="og:description" content="One sentence about what you do and where to find it.">
+  <meta property="og:type" content="website">
+  <!-- TODO (optional): picture shown when the link is shared. Needs a full URL:
+  <meta property="og:image" content="https://your-site.com/images/preview.jpg"> -->
+
+  <!-- TODO: browser-bar colour on phones. Match --hero-bg in styles.css. -->
+  <meta name="theme-color" content="#9b9b9b">
+
+  <!-- TODO: Favicon (the small icon in the browser tab).
+       Replace images/favicon.svg with your own icon. Optional extras for older
+       browsers and iPhones: add images/favicon-32.png (32x32) and
+       images/apple-touch-icon.png (180x180), then un-comment the two lines. -->
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <!-- <link rel="icon" href="images/favicon-32.png" sizes="32x32" type="image/png"> -->
+  <!-- <link rel="apple-touch-icon" href="images/apple-touch-icon.png"> -->
+
+  <!-- Font: Inter (light weights). To work offline or avoid Google Fonts,
+       delete these three lines; the page falls back to the system font.
+       To use another font, change these lines AND --font in styles.css. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&display=swap">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<!-- data-view is "links" or "shop". script.js changes it when the switch is
+     toggled, and styles.css uses it to change the layout. Don't edit by hand. -->
+<body data-view="links">
+
+  <div class="page">
+
+    <!-- ===== HEADER + LINKS VIEW ======================================== -->
+    <header class="hero">
+      <div class="hero__inner">
+
+        <!-- HEADER BLOCK: name, tagline, switch. A fixed-height block (see
+             --header-h in styles.css) that sits in the same place in both
+             views, so Links and Shop stay aligned. -->
+        <div class="hero__head">
+
+        <!-- Name and tagline: filled in from content.js (name / tagline) -->
+        <h1 class="hero__name" id="site-name">YOUR NAME</h1>
+        <p class="hero__tagline" id="site-tagline">Your Role + Your Specialty</p>
+
+        <!-- The switch. Knob left = Links, knob right = Shop.
+             It is a real button, so it works with keyboard and screen readers.
+             It hides itself automatically if shop is empty in content.js. -->
+        <button class="switch" id="view-switch" type="button"
+                role="switch" aria-checked="false" aria-label="Show shop">
+          <span class="switch__knob" aria-hidden="true"></span>
+        </button>
+
+        </div><!-- /.hero__head -->
+
+        <!-- Link buttons: filled in from content.js (links) -->
+        <nav class="links" id="links-panel" aria-label="Links">
+          <ul class="links__list" id="links-list"></ul>
+        </nav>
+
+      </div>
+    </header>
+
+    <!-- ===== SHOP VIEW ================================================== -->
+    <!-- Hidden until the switch is turned on. Cards come from content.js (shop). -->
+    <main class="shop" id="shop-panel" aria-label="Shop" hidden>
+      <ul class="shop__grid" id="shop-grid"></ul>
+    </main>
+
+  </div>
+
+  <!-- Shown only if JavaScript is turned off. -->
+  <noscript>
+    <!-- TODO: your contact e-mail -->
+    <p class="noscript">This page needs JavaScript. Contact: you@example.com</p>
+  </noscript>
+
+  <!-- Order matters: content first, then the script that reads it. -->
+  <script src="content.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

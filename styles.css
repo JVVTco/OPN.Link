@@ -1,0 +1,428 @@
+/* ==========================================================================
+   styles.css
+   --------------------------------------------------------------------------
+   Layout of this file:
+     1. DESIGN TOKENS   <- colours, sizes, radius, motion. Change these first.
+     2. Base / reset
+     3. Page backdrop + shared alignment (header, safe zones)
+     4. Header (name, tagline)
+     5. Switch (the toggle)
+     6. Link buttons        (Links view)
+     7. Shop cards          (Shop view)
+     8. View switching      (what differs between Links and Shop)
+     9. Motion              (iOS-style transitions)
+    10. Desktop             (min-width media queries)
+    11. Accessibility       (reduced motion)
+
+   Mobile first: base styles are for phones. Larger screens are handled near
+   the bottom by @media (min-width: ...) blocks.
+
+   ALIGNMENT RULE (important)
+   Both views share ONE header position and ONE content start line:
+     - The name, tagline and switch sit at the exact same spot in both views.
+     - The first shop card starts exactly where the first link button starts.
+     - Left/right/top/bottom safe zones are identical in both views.
+   This is done with --hero-top (section 1). Don't give the header different
+   margins per view, or the two views will drift out of line.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. DESIGN TOKENS — the easy knobs
+   ========================================================================== */
+:root {
+  /* Colours (greys match the mockup. Swap for your brand colours.) */
+  --hero-bg:        #9b9b9b;  /* grey first screen / Links view background  */
+  --page-bg:        #ffffff;  /* white area further down in Shop view        */
+  --button-bg:      #d9d9d9;  /* link pills and shop cards                   */
+  --button-bg-hover:#e6e6e6;  /* pill/card colour on hover                   */
+  --text-on-hero:   #ffffff;  /* name + tagline                              */
+  --text-on-button: #1e1e1e;  /* text inside pills and cards                 */
+  --switch-track:   #787878;
+  --switch-knob:    #d9d9d9;
+  --focus-ring:     #1e1e1e;  /* keyboard focus outline                      */
+
+  /* Type */
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --name-size:    clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);  /* your name      */
+  --tagline-size: 0.875rem;                                /* tagline        */
+  --button-size:  0.9375rem;                               /* pills + cards  */
+
+  /* Shape */
+  --pill-radius:  999px;  /* link buttons. Lower (e.g. 16px) for less round */
+  --card-radius:  36px;   /* shop cards                                     */
+
+  /* Spacing */
+  --gutter:       12px;   /* space at screen edges and between buttons      */
+  --pill-height:  56px;   /* height of each link button                     */
+
+  /* Widths: how wide the content gets on bigger screens */
+  --links-max-width: 440px;
+  --shop-max-width:  1040px;
+
+  /* ---- Shared alignment (see ALIGNMENT RULE above) ---------------------- */
+  --header-h: 136px;      /* height reserved for name + tagline + switch.
+                             Raise it if you use a very large name size.     */
+  --link-count: 4;        /* set automatically by script.js from content.js  */
+  --links-h: calc(var(--link-count) * var(--pill-height)
+                  + (var(--link-count) - 1) * var(--gutter));
+
+  /* Where the header starts from the top of the screen.
+     Phone: sits above the link buttons so the buttons end at the bottom edge
+     (thumb zone). Never closer than 24px to the top safe area.
+     BOTH views use this same value, which keeps them aligned. */
+  --hero-top: max(
+    calc(env(safe-area-inset-top) + 24px),
+    calc(100svh - var(--header-h) - var(--links-h) - var(--gutter) - env(safe-area-inset-bottom))
+  );
+
+  /* Optional header image. Set from content.js (heroImage). */
+  --hero-image: none;
+
+  /* ---- Motion (iOS-style) ----------------------------------------------- */
+  --ease-ios:    cubic-bezier(0.32, 0.72, 0, 1);    /* iOS sheet / push curve  */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* small overshoot (knob)  */
+  --ease-out:    cubic-bezier(0.25, 0.1, 0.25, 1);
+  --enter-time:  520ms;   /* items rising in                                  */
+  --leave-time:  160ms;   /* old items fading out. KEEP IN ms (script.js reads it) */
+  --stagger:     45ms;    /* delay between each item as they rise in          */
+}
+
+
+/* ==========================================================================
+   2. BASE / RESET
+   ========================================================================== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--page-bg);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-weight: 300;
+  color: var(--text-on-button);
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+ul { list-style: none; margin: 0; padding: 0; }
+a  { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+
+/* Keyboard focus: visible on everything interactive. */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.noscript { padding: 24px; text-align: center; }
+
+
+/* ==========================================================================
+   3. PAGE BACKDROP + SHARED ALIGNMENT
+   --------------------------------------------------------------------------
+   The grey backdrop is its own layer behind everything. It covers exactly
+   one screen height, so in Shop view the grey ends at the bottom of the first
+   screen and the white page continues below (as in the mockup).
+   ========================================================================== */
+.page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.page::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 100vh;
+  height: 100svh;
+  background-color: var(--hero-bg);
+  background-image: var(--hero-image);
+  background-size: cover;
+  background-position: center;
+  z-index: 0;
+}
+
+/* Links view: the whole page is the grey screen. */
+body[data-view="links"] .page::before { height: 100%; }
+
+.hero,
+.shop { position: relative; z-index: 1; }
+
+/* Identical side safe zones in both views (also respects landscape notches). */
+.hero,
+.shop {
+  padding-left:  max(var(--gutter), env(safe-area-inset-left));
+  padding-right: max(var(--gutter), env(safe-area-inset-right));
+}
+
+
+/* ==========================================================================
+   4. HEADER (name + tagline)
+   ========================================================================== */
+.hero {
+  color: var(--text-on-hero);
+  padding-top: var(--hero-top);     /* same in both views = aligned */
+}
+
+.hero__inner {
+  width: 100%;
+  max-width: var(--links-max-width);
+  margin: 0 auto;
+}
+
+/* Fixed-height block so the header can never push the content line around. */
+.hero__head {
+  height: var(--header-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.hero__name {
+  margin: 0;
+  font-size: var(--name-size);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+
+.hero__tagline {
+  margin: 2px 0 0;
+  font-size: var(--tagline-size);
+  font-weight: 300;
+  line-height: 1.3;
+}
+
+
+/* ==========================================================================
+   5. SWITCH (the toggle between Links and Shop)
+   ========================================================================== */
+.switch {
+  position: relative;
+  width: 56px;
+  height: 32px;
+  margin: 14px 0 18px;              /* counted inside --header-h */
+  padding: 0;
+  border: 0;
+  border-radius: var(--pill-radius);
+  background: var(--switch-track);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Invisible bigger tap area so it's easy to hit with a thumb (44px min). */
+.switch::after {
+  content: "";
+  position: absolute;
+  inset: -8px -12px;
+}
+
+.switch__knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--switch-knob);
+  /* Springy slide with a tiny overshoot, like the iOS switch. */
+  transition: transform 380ms var(--ease-spring), width 200ms var(--ease-ios);
+}
+
+/* Knob slides right when the switch is on (= Shop view). */
+.switch[aria-checked="true"] .switch__knob { transform: translateX(24px); }
+
+/* iOS detail: the knob stretches slightly while pressed. The shift keeps it
+   tucked against the right edge when the switch is on. */
+.switch:active .switch__knob { width: 30px; }
+.switch[aria-checked="true"]:active .switch__knob { transform: translateX(18px); }
+
+
+/* ==========================================================================
+   6. LINK BUTTONS (Links view)
+   ========================================================================== */
+.links { width: 100%; }
+
+.links__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter);
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--pill-height);
+  padding: 0 24px;
+  border-radius: var(--pill-radius);
+  background: var(--button-bg);
+  color: var(--text-on-button);
+  font-size: var(--button-size);
+  font-weight: 300;
+  text-align: center;
+  transition: background-color 150ms ease, transform 200ms var(--ease-ios);
+}
+
+.pill:hover  { background: var(--button-bg-hover); }
+.pill:active { transform: scale(0.97); }
+
+
+/* ==========================================================================
+   7. SHOP CARDS (Shop view)
+   ========================================================================== */
+.shop {
+  /* Same bottom safe zone as the Links view. No top padding: the first card
+     starts exactly where the first link button starts. */
+  padding-top: 0;
+  padding-bottom: calc(var(--gutter) + env(safe-area-inset-bottom));
+}
+
+.shop__grid {
+  display: grid;
+  grid-template-columns: 1fr;     /* phones: one big card per row */
+  gap: var(--gutter);
+  max-width: var(--shop-max-width);
+  margin: 0 auto;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  align-items: flex-end;          /* title sits at the bottom, like the mockup */
+  justify-content: center;
+  aspect-ratio: 1 / 1;            /* square. Try 4 / 5 for taller cards.      */
+  overflow: hidden;
+  padding: 18px;
+  border-radius: var(--card-radius);
+  background: var(--button-bg);
+  color: var(--text-on-button);
+  font-size: var(--button-size);
+  font-weight: 300;
+  transition: background-color 150ms ease, transform 200ms var(--ease-ios);
+}
+
+.card:hover  { background: var(--button-bg-hover); }
+.card:active { transform: scale(0.98); }
+
+.card__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card__title { position: relative; }  /* keeps the title above the image */
+
+/* When a card has a photo, put the title on a small light pill so it stays
+   readable on any image. */
+.card--has-image .card__title {
+  padding: 6px 14px;
+  border-radius: var(--pill-radius);
+  background: rgba(255, 255, 255, 0.88);
+}
+
+
+/* ==========================================================================
+   8. VIEW SWITCHING
+   --------------------------------------------------------------------------
+   <body data-view="links"> or <body data-view="shop">.
+   script.js shows/hides the panels. Only two things differ between views:
+   the bottom padding and which panel is visible. The header does NOT move.
+   ========================================================================== */
+
+/* LINKS view: bottom safe zone under the last button. */
+body[data-view="links"] .hero {
+  padding-bottom: calc(var(--gutter) + env(safe-area-inset-bottom));
+}
+
+/* SHOP view: no gap under the switch, so the cards start on the same line
+   where the link buttons started. */
+body[data-view="shop"] .hero { padding-bottom: 0; }
+
+/* The [hidden] attribute must always win. */
+[hidden] { display: none !important; }
+
+
+/* ==========================================================================
+   9. MOTION (iOS-style)
+   --------------------------------------------------------------------------
+   Principles borrowed from Apple's Human Interface Guidelines:
+     - Header stays put; only the content changes (keeps people oriented).
+     - Old content leaves quickly (160ms). New content arrives with a smooth
+       decelerating curve, each item a moment after the last (a stagger).
+     - Buttons give instant press feedback (they shrink slightly).
+     - The switch knob springs and stretches when pressed.
+     - Interruptible: tapping again mid-animation just reverses it.
+   Tune with the motion tokens in section 1.
+   ========================================================================== */
+
+/* Old panel fades and sinks slightly. (script.js adds .is-leaving.) */
+.is-leaving {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity var(--leave-time) var(--ease-out),
+              transform var(--leave-time) var(--ease-out);
+  pointer-events: none;
+}
+
+/* New items rise in one after another. (script.js adds .is-entering and sets
+   --i, the item's position, on every item.) After item 8 they arrive together
+   so long lists never feel slow. */
+.is-entering .pill,
+.is-entering .card {
+  animation: rise var(--enter-time) var(--ease-ios) both;
+  animation-delay: calc(min(var(--i, 0), 8) * var(--stagger));
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(28px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+
+/* ==========================================================================
+   10. DESKTOP — second priority, layered on top of the phone layout
+   ========================================================================== */
+
+/* Tablet and up: two shop columns. */
+@media (min-width: 640px) {
+  :root { --gutter: 16px; }
+  .shop__grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Laptop and up: header + buttons centred vertically on the screen, three
+   shop columns. Both views still share the same start line. */
+@media (min-width: 960px) {
+  :root {
+    --gutter: 20px;
+    --card-radius: 40px;
+    --hero-top: max(
+      calc(env(safe-area-inset-top) + 24px),
+      calc((100svh - var(--header-h) - var(--links-h)) / 2)
+    );
+  }
+  .shop__grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+
+/* ==========================================================================
+   11. ACCESSIBILITY — respect "reduce motion" system setting
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .is-leaving { transition: none; }
+  .is-entering .pill,
+  .is-entering .card { animation: none; }
+  .switch__knob,
+  .pill,
+  .card { transition: none; }
+}

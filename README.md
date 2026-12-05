@@ -1,4 +1,4 @@
-# OPN.Link
+# Link-in-bio template
 
 A simple, fast link page (like Linktree) with an optional shop view. No build
 tools, no frameworks, no accounts. Just a few small files you can edit in any
@@ -202,3 +202,11 @@ Every file has comments explaining each section.
 | Image doesn't appear | File name and folder must match exactly, including capitals (`Banner.jpg` ≠ `banner.jpg`). |
 | Favicon doesn't change | Hard-refresh or open a private window; browsers cache it. |
 | Font looks different offline | Expected. Google Fonts needs internet; the system font is used instead. |
+
+---
+
+## Ideas for later
+
+- Dark mode: add `@media (prefers-color-scheme: dark)` with new token values.
+- Social icons row under the switch.
+- A third view (e.g. "About") following the same pattern as Shop in `script.js`.
