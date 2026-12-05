@@ -1,4 +1,4 @@
-# Link-in-bio template
+# OPN.Link
 
 A simple, fast link page (like Linktree) with an optional shop view. No build
 tools, no frameworks, no accounts. Just a few small files you can edit in any
