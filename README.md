@@ -125,6 +125,38 @@ Replace `images/favicon.svg` with your icon. For older browsers and iPhones, add
 un-comment the two matching lines in `index.html`. Browsers cache favicons
 heavily, so hard-refresh (`Ctrl/Cmd + Shift + R`) if the old one lingers.
 
+### Alignment between the two views
+The name, tagline and switch sit in **exactly the same spot** in both views, and
+the first shop card starts on the same line as the first link button. Both views
+also share the same side and bottom safe zones (including phone notches).
+
+This is controlled by `--hero-top` and `--header-h` in `styles.css` (section 1).
+Rules to keep it aligned:
+- Don't add extra margins to the header for one view only.
+- If you use a much bigger name size, raise `--header-h` (default `136px`).
+- You can add or remove links freely. The page recalculates the position for you.
+
+On tablets and desktop the shop grid is wider than the button column on purpose
+(2 to 3 columns), but both still start on the same line and stay centred.
+
+### Animation (iOS-style)
+Switching views follows Apple-style motion principles: the header stays put,
+the old items leave quickly, and the new ones rise in one after another with a
+smooth decelerating curve. Buttons shrink slightly when pressed, and the switch
+knob springs and stretches while held. Tapping again mid-animation reverses it.
+
+Tune it in `styles.css`, section 1, "Motion":
+
+| Token           | What it does                                       |
+| --------------- | -------------------------------------------------- |
+| `--enter-time`  | How long each item takes to arrive (default 520ms) |
+| `--leave-time`  | How fast old items fade out (default 160ms, keep in ms) |
+| `--stagger`     | Delay between items (default 45ms; `0ms` = all at once) |
+| `--ease-ios`    | The main easing curve                              |
+
+Visitors who turn on "Reduce motion" in their device settings get instant
+switching with no animation.
+
 ### Link straight to the shop
 Add `#shop` to the address: `https://your-site.com/#shop` opens with the switch already on. Handy for social bios.
 
